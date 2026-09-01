@@ -321,10 +321,10 @@ class WhatsAppService {
     }
 
     /**
-     * Normalize incoming phone string into proper WhatsApp JID.
-     * Always prefers @s.whatsapp.net for phone numbers.
+     * Resolve incoming phone string into proper WhatsApp JID.
+     * Maps LID to phone JID via Baileys Signal mapping if available.
      */
-    normalizeJid(phone) {
+    async resolveJid(phone) {
         let jid = String(phone || '').trim();
         if (jid.endsWith('@g.us')) {
             return jid; // WhatsApp Group
@@ -337,6 +337,14 @@ class WhatsAppService {
             if (digits.length >= 10 && digits.length <= 14) {
                 return `${digits}@s.whatsapp.net`;
             }
+            try {
+                if (this.sock?.signalRepository?.lidMapping?.getPNForLID) {
+                    const resolved = await this.sock.signalRepository.lidMapping.getPNForLID(jid);
+                    if (resolved && resolved.endsWith('@s.whatsapp.net')) {
+                        return resolved;
+                    }
+                }
+            } catch (e) {}
             return jid;
         }
         const digits = jid.replace(/\D/g, '');
@@ -348,7 +356,7 @@ class WhatsAppService {
             throw new Error('WhatsApp not connected');
         }
 
-        const jid = this.normalizeJid(phone);
+        const jid = await this.resolveJid(phone);
         console.log(`[WhatsApp API] Sending message to JID: ${jid} | Text: ${messageText.substring(0, 60)}...`);
         const result = await this.sock.sendMessage(jid, { text: messageText });
         console.log(`[WhatsApp API] Sent successfully to ${jid}, messageId:`, result?.key?.id);
@@ -394,7 +402,7 @@ class WhatsAppService {
             throw new Error('WhatsApp not connected');
         }
 
-        const jid = this.normalizeJid(phone);
+        const jid = await this.resolveJid(phone);
         console.log(`[WhatsApp API] Sending media to JID: ${jid} | Caption: ${caption ? caption.substring(0, 60) : 'none'}...`);
 
         try {
