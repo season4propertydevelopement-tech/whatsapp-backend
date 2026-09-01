@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
 
-let currentWebhookUrl = process.env.WEBHOOK_URL || null;
+let currentWebhookUrl = process.env.WEBHOOK_URL || 'https://season4property.qloudsoft.in/api/webhooks/whatsapp/incoming';
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
 
 // Helper to send webhook (optional — if not set, messages are queued for polling)
