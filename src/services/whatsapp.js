@@ -320,11 +320,6 @@ class WhatsAppService {
         return this.qr;
     }
 
-    async sendTextMessage(phone, messageText, clientMessageId) {
-        if (this.status !== 'connected' || !this.sock) {
-            throw new Error('WhatsApp not connected');
-        }
-
     /**
      * Normalize incoming phone string into proper WhatsApp JID.
      * Always prefers @s.whatsapp.net for phone numbers.
