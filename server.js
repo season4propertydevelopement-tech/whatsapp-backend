@@ -26,6 +26,11 @@ function formatUptime(ms) {
     return parts.join(' ');
 }
 
+// Health Check for Render
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok', uptime: Math.floor((Date.now() - startTime) / 1000) });
+});
+
 // Root Landing & Status Dashboard
 app.get('/', (req, res) => {
     const waStatus = whatsappService.getStatus();
